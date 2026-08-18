@@ -17,7 +17,16 @@ Instead of hiding the complex authentication handshakes behind a black-box libra
 - **Python 3.8+**
 - An Active Directory Federation Services (ADFS) server (or any OIDC-compliant Identity Provider) configured for this application.
 
-> **Note:** The application currently points to `https://adfs.lab.local`. If you are using a different Identity Provider, update the endpoints in `main.py`.
+### Identity Provider Setup
+Before running the application, you must configure an **Application Group** (or App Registration) in your Identity Provider (ADFS, Azure AD, Auth0, etc.) with the following settings:
+1. **Application Type:** Server Application / Web Application (Confidential Client)
+2. **Client ID:** Generate or specify a Client ID (matches `CLIENT_ID` in `main.py`)
+3. **Client Secret:** Generate a Client Secret (matches `CLIENT_SECRET` in `main.py`)
+4. **Redirect URI / Callback URL:** `http://localhost:8080/oauth2/callback`
+5. **Post Logout URI:** `http://localhost:8080/`
+6. **Scopes:** Ensure `openid` and `allatclaims` (if using ADFS) are granted.
+
+> **Note:** The application currently points to `https://adfs.lab.local`. If you are using a different Identity Provider, you MUST update `ADFS_AUTHORIZE_URL`, `ADFS_TOKEN_URL`, and `ADFS_LOGOUT_URL` in `main.py`.
 
 ## Installation
 
