@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Phase 4: JWT Anatomy</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .font-mono { font-family: 'JetBrains Mono', monospace; }
+        
+        .glass-panel {
+            background: rgba(30, 41, 59, 0.7);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .claim-row { transition: all 0.2s ease; }
+        .claim-row:hover {
+            transform: translateX(4px);
+            background: rgba(255, 255, 255, 0.03);
+            border-left-color: #a78bfa;
+        }
+
+        /* Custom scrollbar */
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: #0f172a; }
+        ::-webkit-scrollbar-thumb { background: #334155; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #475569; }
+    </style>
+</head>
+<body class="bg-[#0b1120] min-h-screen p-4 md:p-8 text-slate-300 relative overflow-x-hidden">
+    
+    <!-- Dynamic Background Elements -->
+    <div class="fixed top-[20%] left-[-10%] w-[40%] h-[40%] rounded-full bg-purple-600/10 blur-[120px] pointer-events-none"></div>
+    <div class="fixed bottom-[10%] right-[-10%] w-[40%] h-[40%] rounded-full bg-indigo-600/10 blur-[120px] pointer-events-none"></div>
+    <div class="absolute inset-0 z-0 opacity-[0.03]" style="background-image: radial-gradient(#fff 1px, transparent 1px); background-size: 32px 32px; pointer-events: none;"></div>
+
+    <div class="max-w-7xl mx-auto relative z-10">
+        
+        <!-- Global OAuth Flow Tracker -->
+        <div class="mb-8 mt-4 p-4 glass-panel rounded-2xl flex items-center justify-center overflow-x-auto border-b-2 border-b-purple-500/50 shadow-[0_4_20px_rgba(168,85,247,0.1)]">
+            <div class="flex items-center min-w-max px-2">
+                <div class="flex items-center text-[10px] font-bold uppercase tracking-widest text-blue-400 opacity-50"><span class="w-5 h-5 rounded-full bg-blue-500/20 flex items-center justify-center mr-2 border border-blue-500/50">1</span>Setup</div>
+                <div class="w-8 h-px bg-emerald-500/50 mx-3"></div>
+                <div class="flex items-center text-[10px] font-bold uppercase tracking-widest text-emerald-400 opacity-50"><span class="w-5 h-5 rounded-full bg-emerald-500/20 flex items-center justify-center mr-2 border border-emerald-500/50">2</span>Front-Channel</div>
+                <div class="w-8 h-px bg-blue-500/50 mx-3"></div>
+                <div class="flex items-center text-[10px] font-bold uppercase tracking-widest text-blue-400 opacity-50"><span class="w-5 h-5 rounded-full bg-blue-500/20 flex items-center justify-center mr-2 border border-blue-500/50">3</span>Back-Channel</div>
+                <div class="w-8 h-px bg-purple-500/50 mx-3"></div>
+                <div class="flex items-center text-[10px] font-bold uppercase tracking-widest text-purple-400"><span class="w-5 h-5 rounded-full bg-purple-500/20 flex items-center justify-center mr-2 border border-purple-500/50">4</span>Decode JWT</div>
+                <div class="w-8 h-px bg-slate-700 mx-3"></div>
+                <div class="flex items-center text-[10px] font-bold uppercase tracking-widest text-slate-500"><span class="w-5 h-5 rounded-full bg-slate-800 flex items-center justify-center mr-2 border border-slate-700">5</span>Logout</div>
+            </div>
+        </div>
+
+        <!-- Header Section -->
+        <div class="mb-10 text-center md:text-left">
+            <div class="inline-flex items-center space-x-2 bg-purple-500/10 border border-purple-500/30 rounded-full px-4 py-1.5 mb-6">
+                <span class="relative flex h-3 w-3">
+                    <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-purple-400 opacity-75"></span>
+                    <span class="relative inline-flex rounded-full h-3 w-3 bg-purple-500"></span>
+                </span>
+                <span class="text-purple-400 text-xs font-bold uppercase tracking-widest">Phase 4 Completed</span>
+            </div>
+            
+            <h1 class="text-4xl md:text-5xl font-extrabold text-white mb-4 tracking-tight">Anatomy of a <span class="text-transparent bg-clip-text bg-gradient-to-r from-purple-400 to-indigo-400">JSON Web Token</span></h1>
+            
+            <p class="text-lg text-slate-400 max-w-4xl leading-relaxed">
+                A JWT is not encrypted; it is just Base64 encoded text. It consists of three parts separated by a period (<code class="text-white font-bold bg-slate-800 px-1 rounded">.</code>). We have manually split the string and decoded it to reveal the Identity Claims inside.
+            </p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 mb-12">
+            
+            <!-- Left Column: The Raw String -->
+            <div class="lg:col-span-5 flex flex-col h-full">
+                <div class="glass-panel rounded-2xl shadow-2xl flex-grow flex flex-col overflow-hidden relative border-t border-slate-700/50">
+                    <div class="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-slate-600 to-slate-400"></div>
+                    
+                    <div class="px-6 py-5 border-b border-white/5 flex items-center justify-between bg-white/[0.02]">
+                        <h2 class="text-sm font-semibold text-slate-200 uppercase tracking-wider">The Raw id_token</h2>
+                    </div>
+                    
+                    <div class="p-6 overflow-hidden flex-grow bg-[#050b14]">
+                        <p class="break-all font-mono text-sm leading-8">
+                            <span class="text-red-400 bg-red-400/10 border border-red-400/20 rounded px-1 group cursor-pointer hover:bg-red-400/20 transition-colors" title="Header: Algorithm & Token Type">
+                                {{ header_raw }}
+                            </span>
+                            <span class="text-white font-bold text-lg mx-0.5">.</span>
+                            <span class="text-blue-400 bg-blue-400/10 border border-blue-400/20 rounded px-1 group cursor-pointer hover:bg-blue-400/20 transition-colors" title="Payload: User Claims">
+                                {{ payload_raw }}
+                            </span>
+                            <span class="text-white font-bold text-lg mx-0.5">.</span>
+                            <span class="text-emerald-400 bg-emerald-400/10 border border-emerald-400/20 rounded px-1 group cursor-pointer hover:bg-emerald-400/20 transition-colors" title="Signature: Cryptographic Verification">
+                                {{ signature_raw }}
+                            </span>
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Column: The Decoded Data -->
+            <div class="lg:col-span-7 flex flex-col space-y-6">
+                
+                <!-- Decoded Header -->
+                <div class="glass-panel rounded-xl shadow-lg border-l-4 border-l-red-500 overflow-hidden">
+                    <div class="px-5 py-4 border-b border-white/5 bg-red-900/10 flex justify-between items-center">
+                        <h2 class="text-sm font-bold text-red-400 uppercase tracking-wider flex items-center">
+                            <span class="bg-red-500 text-white w-5 h-5 rounded-full flex items-center justify-center text-xs mr-2">1</span>
+                            Header (Decoded)
+                        </h2>
+                    </div>
+                    <div class="p-5 flex flex-col md:flex-row gap-4">
+                        <div class="md:w-1/3">
+                            <p class="text-xs text-slate-400 leading-relaxed">
+                                Contains metadata about the token, specifically which cryptographic algorithm (like RS256) ADFS used to generate the signature.
+                            </p>
+                        </div>
+                        <div class="md:w-2/3 bg-[#050b14] border border-red-900/30 rounded p-3">
+                            <pre class="text-red-300 text-xs font-mono"><code>{{ header_json }}</code></pre>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Decoded Payload with Claim Breakdown -->
+                <div class="glass-panel rounded-xl shadow-lg border-l-4 border-l-blue-500 overflow-hidden">
+                    <div class="px-5 py-4 border-b border-white/5 bg-blue-900/10 flex justify-between items-center">
+                        <h2 class="text-sm font-bold text-blue-400 uppercase tracking-wider flex items-center">
+                            <span class="bg-blue-500 text-white w-5 h-5 rounded-full flex items-center justify-center text-xs mr-2">2</span>
+                            Payload Claims (Decoded)
+                        </h2>
+                    </div>
+                    <div class="p-0 max-h-[400px] overflow-y-auto">
+                        <div class="grid grid-cols-1 divide-y divide-white/5">
+                            <!-- Loop through standard claims manually to provide rich descriptions -->
+                            {% set claim_descriptions = {
+                                'aud': 'Audience: Who this token is intended for (Usually your Client ID).',
+                                'iss': 'Issuer: The URL of the Identity Provider that issued this token.',
+                                'iat': 'Issued At: Timestamp when the token was created.',
+                                'nbf': 'Not Before: Timestamp before which the token must NOT be accepted.',
+                                'exp': 'Expiration: Timestamp when the token dies and is no longer valid.',
+                                'sub': 'Subject: The unique, immutable ID for this user.',
+                                'upn': 'User Principal Name: The Active Directory login email.',
+                                'email': 'Email: The user\'s primary email address.',
+                                'name': 'Name: The user\'s full display name.',
+                                'given_name': 'Given Name: The user\'s first name.',
+                                'family_name': 'Family Name: The user\'s last name.',
+                                'preferred_username': 'Preferred Username: The primary username for logging in.',
+                                'groups': 'Groups: The security groups the user belongs to.',
+                                'roles': 'Roles: The application roles assigned to the user.',
+                                'nonce': 'Nonce: A random string to prevent replay attacks.',
+                                'amr': 'Authentication Methods Reference: How the user authenticated (e.g., password, mfa).',
+                                'authmethod': 'Auth Method: ADFS specific claim (often using SAML URIs) detailing how the user authenticated.',
+                                'acr': 'Authentication Context Class Reference: The security level of the authentication.',
+                                'tid': 'Tenant ID: The specific directory tenant this user belongs to.',
+                                'oid': 'Object ID: The unique object identifier for the user in the directory.',
+                                'apptype': 'App Type: ADFS specific claim indicating if the client is Public or Confidential.',
+                                'appid': 'App ID: The Client ID of the application making the request.'
+                            } %}
+                            
+                            {% for key, value in payload_dict.items() %}
+                            <div class="p-4 flex flex-col md:flex-row gap-4 claim-row border-l-2 border-l-transparent">
+                                <div class="md:w-1/3">
+                                    <span class="text-blue-400 font-mono text-sm font-bold block mb-1">"{{ key }}"</span>
+                                    {% if key in claim_descriptions %}
+                                        <p class="text-[10px] text-slate-400 leading-relaxed">{{ claim_descriptions[key] }}</p>
+                                    {% else %}
+                                        <p class="text-[10px] text-slate-500 leading-relaxed">Custom AD Claim</p>
+                                    {% endif %}
+                                </div>
+                                <div class="md:w-2/3">
+                                    <div class="bg-[#050b14] border border-blue-900/30 rounded p-2 text-xs font-mono text-slate-300 break-all">
+                                        {{ value }}
+                                    </div>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Signature Explanation -->
+                <div class="glass-panel rounded-xl shadow-lg border-l-4 border-l-emerald-500 overflow-hidden relative">
+                    <div class="absolute right-0 bottom-0 opacity-10">
+                        <svg class="w-32 h-32 text-emerald-500" fill="currentColor" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+                    </div>
+                    <div class="px-5 py-4 border-b border-white/5 bg-emerald-900/10 flex justify-between items-center relative z-10">
+                        <h2 class="text-sm font-bold text-emerald-400 uppercase tracking-wider flex items-center">
+                            <span class="bg-emerald-500 text-white w-5 h-5 rounded-full flex items-center justify-center text-xs mr-2">3</span>
+                            The Signature Check
+                        </h2>
+                    </div>
+                    <div class="p-5 relative z-10">
+                        <p class="text-sm text-slate-300 leading-relaxed">
+                            The third part (the green text on the left) is the cryptographic signature. Even though anyone can Base64-decode the payload, if a hacker alters the claims (like <code class="text-emerald-300 font-mono">sub</code> or <code class="text-emerald-300 font-mono">email</code>) to impersonate an admin, the cryptographic math will immediately fail. The application verifies this signature using the Identity Provider's public keys downloaded from Phase 1.
+                        </p>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- Next Action Bar -->
+        <div class="glass-panel border-t-4 border-t-blue-500 p-8 rounded-2xl shadow-2xl flex flex-col md:flex-row items-center justify-between gap-8 relative overflow-hidden mt-8">
+            <div class="absolute right-0 top-0 w-64 h-64 bg-blue-600/10 rounded-full blur-3xl -mr-20 -mt-20"></div>
+            
+            <div class="w-full md:w-2/3 relative z-10">
+                <div class="flex items-center space-x-3 mb-2">
+                    <div class="w-10 h-10 bg-blue-500/20 rounded-full flex items-center justify-center text-blue-400">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                    </div>
+                    <h3 class="text-2xl font-bold text-white">Authentication Complete</h3>
+                </div>
+                <p class="text-slate-300 leading-relaxed text-sm">
+                    The user <strong class="text-white bg-slate-800 px-2 py-0.5 rounded">{{ primary_id }}</strong> is now fully authenticated into the application! A session cookie has been set. But what happens when they click logout?
+                </p>
+            </div>
+            
+            <div class="w-full md:w-auto relative z-10">
+                <a href="/phase5/logout-dashboard" class="w-full md:w-auto relative group inline-flex items-center justify-center px-8 py-4 text-base font-semibold text-slate-200 transition-all duration-300 bg-white/5 border border-white/10 rounded-xl hover:bg-white/10 hover:border-white/20 hover:text-white backdrop-blur-md shadow-lg hover:shadow-xl whitespace-nowrap">
+                    <span>Start Phase 5: Single Sign-Out</span>
+                    <svg class="w-5 h-5 ml-2 transform group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path></svg>
+                </a>
+            </div>
+        </div>
+
+    </div>
+</body>
+</html>

@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Phase 3: The Back-Channel Exchange</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .font-mono { font-family: 'JetBrains Mono', monospace; }
+        
+        .glass-panel {
+            background: rgba(30, 41, 59, 0.7);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .param-row { transition: all 0.2s ease; }
+        .param-row:hover {
+            transform: translateX(4px);
+            background: rgba(255, 255, 255, 0.03);
+            border-left-color: #3b82f6;
+        }
+    </style>
+</head>
+<body class="bg-[#0b1120] min-h-screen p-4 md:p-8 text-slate-300 relative overflow-x-hidden">
+    
+    <!-- Dynamic Background Elements -->
+    <div class="fixed top-[-10%] left-[-10%] w-[40%] h-[40%] rounded-full bg-blue-600/10 blur-[120px] pointer-events-none"></div>
+    <div class="fixed bottom-[-10%] right-[10%] w-[30%] h-[30%] rounded-full bg-indigo-600/10 blur-[100px] pointer-events-none"></div>
+    <div class="absolute inset-0 z-0 opacity-[0.03]" style="background-image: radial-gradient(#fff 1px, transparent 1px); background-size: 32px 32px; pointer-events: none;"></div>
+
+    <div class="max-w-6xl mx-auto relative z-10">
+        
+        <!-- Global OAuth Flow Tracker -->
+        <div class="mb-8 mt-4 p-4 glass-panel rounded-2xl flex items-center justify-center overflow-x-auto border-b-2 border-b-blue-500/50 shadow-[0_4_20px_rgba(59,130,246,0.1)]">
+            <div class="flex items-center min-w-max px-2">
+                <div class="flex items-center text-[10px] font-bold uppercase tracking-widest text-blue-400 opacity-50"><span class="w-5 h-5 rounded-full bg-blue-500/20 flex items-center justify-center mr-2 border border-blue-500/50">1</span>Setup</div>
+                <div class="w-8 h-px bg-emerald-500/50 mx-3"></div>
+                <div class="flex items-center text-[10px] font-bold uppercase tracking-widest text-emerald-400 opacity-50"><span class="w-5 h-5 rounded-full bg-emerald-500/20 flex items-center justify-center mr-2 border border-emerald-500/50">2</span>Front-Channel</div>
+                <div class="w-8 h-px bg-blue-500/50 mx-3"></div>
+                <div class="flex items-center text-[10px] font-bold uppercase tracking-widest text-blue-400"><span class="w-5 h-5 rounded-full bg-blue-500/20 flex items-center justify-center mr-2 border border-blue-500/50">3</span>Back-Channel</div>
+                <div class="w-8 h-px bg-slate-700 mx-3"></div>
+                <div class="flex items-center text-[10px] font-bold uppercase tracking-widest text-slate-500"><span class="w-5 h-5 rounded-full bg-slate-800 flex items-center justify-center mr-2 border border-slate-700">4</span>Decode JWT</div>
+                <div class="w-8 h-px bg-slate-700 mx-3"></div>
+                <div class="flex items-center text-[10px] font-bold uppercase tracking-widest text-slate-500"><span class="w-5 h-5 rounded-full bg-slate-800 flex items-center justify-center mr-2 border border-slate-700">5</span>Logout</div>
+            </div>
+        </div>
+
+        <!-- Header Section -->
+        <div class="mb-10 text-center md:text-left">
+            <div class="inline-flex items-center space-x-2 bg-blue-500/10 border border-blue-500/30 rounded-full px-4 py-1.5 mb-6">
+                <span class="relative flex h-3 w-3">
+                    <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-blue-400 opacity-75"></span>
+                    <span class="relative inline-flex rounded-full h-3 w-3 bg-blue-500"></span>
+                </span>
+                <span class="text-blue-400 text-xs font-bold uppercase tracking-widest">Phase 3</span>
+                <span class="text-slate-500 text-xs px-2">|</span>
+                <span class="text-slate-300 text-xs uppercase tracking-wider">Back-Channel Exchange</span>
+            </div>
+            
+            <h1 class="text-4xl md:text-5xl font-extrabold text-white mb-4 tracking-tight">The <span class="text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-indigo-400">Token Exchange</span></h1>
+            
+            <p class="text-lg text-slate-400 max-w-4xl leading-relaxed">
+                The Authorization Code we just captured is essentially useless on its own. To get the actual Identity Token, our Python server must now open a direct, hidden network connection to ADFS. This is called the <strong class="text-white">Back-Channel</strong>. Look at the HTTP POST payload we are about to transmit.
+            </p>
+        </div>
+
+        <!-- The HTTP Request Builder View -->
+        <div class="glass-panel rounded-2xl shadow-2xl flex-col overflow-hidden mb-12 border-t-2 border-t-blue-500">
+            
+            <!-- Request Header -->
+            <div class="px-6 py-5 border-b border-white/5 flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white/[0.02]">
+                <div class="flex items-center space-x-4">
+                    <span class="bg-blue-600 text-white font-bold px-4 py-1.5 rounded-lg shadow-lg text-sm tracking-wider">POST</span>
+                    <div>
+                        <h2 class="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1">Target Endpoint (The Backstage Pass)</h2>
+                        <code class="text-blue-400 text-sm font-bold font-mono">{{ token_url }}</code>
+                    </div>
+                </div>
+                <div class="bg-[#050b14] px-4 py-2 rounded-lg border border-slate-700/50 shadow-inner hidden md:block">
+                    <span class="text-xs text-slate-400 font-mono">Content-Type: application/x-www-form-urlencoded</span>
+                </div>
+            </div>
+            
+            <!-- Request Body X-Ray -->
+            <div class="p-0">
+                <div class="px-6 py-4 bg-slate-900/50 border-b border-white/5">
+                    <h2 class="text-xs font-semibold text-slate-400 uppercase tracking-wider">HTTP Request Body (Payload Sent to ADFS)</h2>
+                </div>
+                
+                <div class="grid grid-cols-1 divide-y divide-white/5">
+                    
+                    <!-- Grant Type -->
+                    <div class="flex flex-col md:flex-row p-6 param-row border-l-2 border-l-transparent group">
+                        <div class="md:w-1/4 flex flex-col mb-2 md:mb-0">
+                            <span class="text-cyan-400 font-mono text-sm font-bold group-hover:text-cyan-300">grant_type=</span>
+                        </div>
+                        <div class="md:w-3/4">
+                            <code class="text-slate-200 font-mono text-sm bg-[#050b14] px-2 py-1 rounded border border-slate-700/50">{{ payload.grant_type }}</code>
+                            <p class="text-[11px] text-slate-400 mt-2">Tells ADFS that we are trading an Authorization Code for security tokens.</p>
+                        </div>
+                    </div>
+
+                    <!-- Client ID -->
+                    <div class="flex flex-col md:flex-row p-6 param-row border-l-2 border-l-transparent group">
+                        <div class="md:w-1/4 flex flex-col mb-2 md:mb-0">
+                            <span class="text-cyan-400 font-mono text-sm font-bold group-hover:text-cyan-300">client_id=</span>
+                        </div>
+                        <div class="md:w-3/4">
+                            <code class="text-slate-200 font-mono text-sm break-all bg-[#050b14] px-2 py-1 rounded border border-slate-700/50">{{ payload.client_id }}</code>
+                            <p class="text-[11px] text-slate-400 mt-2">Re-confirms which application is making this request.</p>
+                        </div>
+                    </div>
+
+                    <!-- Client Secret (The Highlighted Security Point) -->
+                    <div class="flex flex-col md:flex-row p-6 param-row border-l-2 border-l-red-500 bg-red-900/5 group relative overflow-hidden">
+                        <div class="absolute inset-0 bg-red-500/5 opacity-0 group-hover:opacity-100 transition-opacity"></div>
+                        <div class="md:w-1/4 flex flex-col mb-2 md:mb-0 relative z-10">
+                            <span class="text-red-400 font-mono text-sm font-bold group-hover:text-red-300 flex items-center">
+                                <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path></svg>
+                                client_secret=
+                            </span>
+                        </div>
+                        <div class="md:w-3/4 relative z-10">
+                            <code class="text-white font-mono text-sm bg-[#050b14] px-2 py-1 rounded border border-red-900/50 shadow-inner">{{ payload.client_secret }}</code>
+                            <div class="mt-3 bg-red-900/20 border border-red-800/30 p-3 rounded text-[11px] text-red-200/90 leading-relaxed flex items-start">
+                                <svg class="w-4 h-4 mr-2 text-red-500 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                                <div>
+                                    <strong class="text-red-400 block mb-1">CRITICAL SECURITY LESSON:</strong>
+                                    This secret is sent ONLY over this private back-channel connection. Because it never touches the user's browser, JavaScript running on the client (or malware in the browser) cannot steal it.
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Authorization Code -->
+                    <div class="flex flex-col md:flex-row p-6 param-row border-l-2 border-l-transparent group">
+                        <div class="md:w-1/4 flex flex-col mb-2 md:mb-0">
+                            <span class="text-cyan-400 font-mono text-sm font-bold group-hover:text-cyan-300">code=</span>
+                        </div>
+                        <div class="md:w-3/4">
+                            <code class="text-slate-200 font-mono text-sm break-all bg-[#050b14] px-2 py-1 rounded border border-slate-700/50">{{ payload.code }}</code>
+                            <p class="text-[11px] text-slate-400 mt-2">The temporary ticket we captured from the browser redirect.</p>
+                        </div>
+                    </div>
+
+                    <!-- Redirect URI -->
+                    <div class="flex flex-col md:flex-row p-6 param-row border-l-2 border-l-transparent group">
+                        <div class="md:w-1/4 flex flex-col mb-2 md:mb-0">
+                            <span class="text-cyan-400 font-mono text-sm font-bold group-hover:text-cyan-300">redirect_uri=</span>
+                        </div>
+                        <div class="md:w-3/4">
+                            <code class="text-slate-200 font-mono text-sm break-all bg-[#050b14] px-2 py-1 rounded border border-slate-700/50">{{ payload.redirect_uri }}</code>
+                            <p class="text-[11px] text-slate-400 mt-2">Must match the original redirect URI used in Phase 2 for security validation.</p>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+        <!-- Action Bar -->
+        <div class="glass-panel p-8 md:p-10 rounded-3xl shadow-2xl flex flex-col md:flex-row items-center justify-between gap-8 relative overflow-hidden">
+            <div class="absolute left-0 bottom-0 w-1/2 h-full bg-gradient-to-r from-emerald-900/20 to-transparent z-0"></div>
+            
+            <div class="w-full md:w-2/3 relative z-10">
+                <h3 class="text-2xl text-white font-bold mb-2 flex items-center">
+                    <svg class="w-6 h-6 mr-2 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
+                    Ready to Fire the Request
+                </h3>
+                <p class="text-sm text-slate-400 leading-relaxed">
+                    Clicking execute will tell Python's <code>httpx</code> library to send this POST request to ADFS. If valid, ADFS will reply with the final tokens.
+                </p>
+            </div>
+            
+            <div class="w-full md:w-auto relative z-10 mt-4 md:mt-0">
+                <a href="/phase3/execute-token-request" class="w-full md:w-auto relative group inline-flex items-center justify-center px-8 py-4 text-base font-semibold text-slate-200 transition-all duration-300 bg-white/5 border border-white/10 rounded-xl hover:bg-white/10 hover:border-white/20 hover:text-white backdrop-blur-md shadow-lg hover:shadow-xl whitespace-nowrap">
+                    <span>Execute POST Request</span>
+                    <svg class="w-6 h-6 ml-3 transform group-hover:translate-x-2 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path></svg>
+                </a>
+            </div>
+        </div>
+
+    </div>
+</body>
+</html>

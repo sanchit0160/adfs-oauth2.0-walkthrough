@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Phase 5: Single Sign-Out Lifecycle</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .font-mono { font-family: 'JetBrains Mono', monospace; }
+        
+        .glass-panel {
+            background: rgba(30, 41, 59, 0.7);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .hover-lift { transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
+        .hover-lift:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 20px 40px -15px rgba(0,0,0,0.5);
+        }
+    </style>
+</head>
+<body class="bg-[#0b1120] min-h-screen p-4 md:p-8 text-slate-300 relative overflow-x-hidden">
+    
+    <!-- Dynamic Background Elements -->
+    <div class="fixed top-[-10%] right-[-10%] w-[40%] h-[40%] rounded-full bg-red-600/10 blur-[120px] pointer-events-none"></div>
+    <div class="fixed bottom-[-10%] left-[-10%] w-[40%] h-[40%] rounded-full bg-orange-600/10 blur-[120px] pointer-events-none"></div>
+    <div class="absolute inset-0 z-0 opacity-[0.03]" style="background-image: radial-gradient(#fff 1px, transparent 1px); background-size: 32px 32px; pointer-events: none;"></div>
+
+    <div class="max-w-6xl mx-auto relative z-10 pt-4">
+        
+        <!-- Global OAuth Flow Tracker -->
+        <div class="mb-8 mt-4 p-4 glass-panel rounded-2xl flex items-center justify-center overflow-x-auto border-b-2 border-b-red-500/50 shadow-[0_4_20px_rgba(239,68,68,0.1)]">
+            <div class="flex items-center min-w-max px-2">
+                <div class="flex items-center text-[10px] font-bold uppercase tracking-widest text-blue-400 opacity-50"><span class="w-5 h-5 rounded-full bg-blue-500/20 flex items-center justify-center mr-2 border border-blue-500/50">1</span>Setup</div>
+                <div class="w-8 h-px bg-emerald-500/50 mx-3"></div>
+                <div class="flex items-center text-[10px] font-bold uppercase tracking-widest text-emerald-400 opacity-50"><span class="w-5 h-5 rounded-full bg-emerald-500/20 flex items-center justify-center mr-2 border border-emerald-500/50">2</span>Front-Channel</div>
+                <div class="w-8 h-px bg-blue-500/50 mx-3"></div>
+                <div class="flex items-center text-[10px] font-bold uppercase tracking-widest text-blue-400 opacity-50"><span class="w-5 h-5 rounded-full bg-blue-500/20 flex items-center justify-center mr-2 border border-blue-500/50">3</span>Back-Channel</div>
+                <div class="w-8 h-px bg-purple-500/50 mx-3"></div>
+                <div class="flex items-center text-[10px] font-bold uppercase tracking-widest text-purple-400 opacity-50"><span class="w-5 h-5 rounded-full bg-purple-500/20 flex items-center justify-center mr-2 border border-purple-500/50">4</span>Decode JWT</div>
+                <div class="w-8 h-px bg-red-500/50 mx-3"></div>
+                <div class="flex items-center text-[10px] font-bold uppercase tracking-widest text-red-400"><span class="w-5 h-5 rounded-full bg-red-500/20 flex items-center justify-center mr-2 border border-red-500/50">5</span>Logout</div>
+            </div>
+        </div>
+
+        <!-- Header Section -->
+        <div class="mb-12 text-center md:text-left border-b border-slate-700/50 pb-8">
+            <div class="inline-flex items-center space-x-2 bg-red-500/10 border border-red-500/30 rounded-full px-4 py-1.5 mb-6">
+                <span class="relative flex h-3 w-3">
+                    <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75"></span>
+                    <span class="relative inline-flex rounded-full h-3 w-3 bg-red-500"></span>
+                </span>
+                <span class="text-red-400 text-xs font-bold uppercase tracking-widest">Phase 5</span>
+                <span class="text-slate-500 text-xs px-2">|</span>
+                <span class="text-slate-300 text-xs uppercase tracking-wider">Session Lifecycle</span>
+            </div>
+            
+            <h1 class="text-4xl md:text-5xl font-extrabold text-white mb-4 tracking-tight">The <span class="text-transparent bg-clip-text bg-gradient-to-r from-red-400 to-orange-400">Single Sign-Out</span> Strategy</h1>
+            
+            <p class="text-lg text-slate-400 max-w-4xl leading-relaxed">
+                Authentication is a two-part relationship. Your Python app has a local session, and the user's browser holds a master cookie for the ADFS Enterprise domain. How you log out determines how secure the environment actually is.
+            </p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-8 mb-12">
+            
+            <!-- Local Logout Option -->
+            <div class="glass-panel rounded-3xl p-10 flex flex-col hover-lift border-t-4 border-t-orange-500 group relative overflow-hidden">
+                <div class="absolute inset-0 bg-gradient-to-b from-orange-500/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity"></div>
+                
+                <div class="relative z-10 flex-grow flex flex-col">
+                    <div class="flex items-center space-x-4 mb-6">
+                        <div class="w-14 h-14 bg-orange-500/20 rounded-2xl flex items-center justify-center text-orange-400 border border-orange-500/30 shadow-[0_0_15px_rgba(249,115,22,0.2)]">
+                            <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                        </div>
+                        <h2 class="text-2xl font-bold text-white">Local Logout Only</h2>
+                    </div>
+                    
+                    <p class="text-sm text-slate-300 leading-relaxed mb-6">
+                        This deletes the session data inside the Python <code class="bg-[#050b14] px-1 rounded text-slate-400">FastAPI</code> server. However, it does <strong>not</strong> tell ADFS that the user left. The browser still holds the master enterprise cookie.
+                    </p>
+                    
+                    <div class="mt-auto bg-orange-900/10 border border-orange-900/30 p-4 rounded-xl text-[12px] text-orange-300/80 mb-8 flex items-start">
+                        <svg class="w-5 h-5 mr-3 text-orange-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                        <em>Try this: Click Local Logout, then click "Start Phase 2" again on the homepage. Notice how it instantly logs you back in without asking for a password!</em>
+                    </div>
+                    
+                    <a href="/phase5/local-logout" class="block w-full text-center relative group inline-flex items-center justify-center px-8 py-4 text-base font-semibold text-slate-200 transition-all duration-300 bg-white/5 border border-white/10 rounded-xl hover:bg-white/10 hover:border-orange-500/50 hover:text-white backdrop-blur-md shadow-lg hover:shadow-xl whitespace-nowrap">
+                        Execute Local Logout
+                    </a>
+                </div>
+            </div>
+
+            <!-- Global Logout Option -->
+            <div class="glass-panel rounded-3xl p-10 flex flex-col hover-lift border-t-4 border-t-red-500 group relative overflow-hidden">
+                <div class="absolute inset-0 bg-gradient-to-b from-red-500/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity"></div>
+                
+                <div class="relative z-10 flex-grow flex flex-col">
+                    <div class="flex items-center space-x-4 mb-6">
+                        <div class="w-14 h-14 bg-red-500/20 rounded-2xl flex items-center justify-center text-red-400 border border-red-500/30 shadow-[0_0_15px_rgba(239,68,68,0.2)]">
+                            <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"></path></svg>
+                        </div>
+                        <h2 class="text-2xl font-bold text-white">Global Single Sign-Out</h2>
+                    </div>
+                    
+                    <p class="text-sm text-slate-300 leading-relaxed mb-6">
+                        This destroys the local Python session AND redirects the user's browser back to ADFS with the specific <code class="bg-[#050b14] px-1 rounded text-red-300">id_token_hint</code> parameter, commanding ADFS to destroy the master enterprise cookie.
+                    </p>
+                    
+                    <div class="mt-auto bg-[#050b14] p-4 rounded-xl border border-red-900/30 mb-8 flex flex-col">
+                        <p class="text-[10px] font-bold text-slate-500 mb-2 uppercase tracking-wider">Constructed Logout URL:</p>
+                        <code class="text-[10px] text-red-400 break-all font-mono leading-relaxed">{{ global_logout_url }}</code>
+                    </div>
+
+                    <a href="/phase5/global-logout" class="block w-full text-center relative group inline-flex items-center justify-center px-8 py-4 text-base font-semibold text-slate-200 transition-all duration-300 bg-white/5 border border-white/10 rounded-xl hover:bg-white/10 hover:border-red-500/50 hover:text-white backdrop-blur-md shadow-lg hover:shadow-xl whitespace-nowrap">
+                        Execute Global Sign-Out
+                    </a>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</body>
+</html>

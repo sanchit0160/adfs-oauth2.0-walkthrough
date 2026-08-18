@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Phase 1: Architecture Blueprint</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .font-mono { font-family: 'JetBrains Mono', monospace; }
+        
+        .glass-panel {
+            background: rgba(30, 41, 59, 0.7);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .hover-lift { transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
+        .hover-lift:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 20px 40px -15px rgba(0,0,0,0.5);
+        }
+
+        /* Tooltip */
+        .tooltip .tooltip-text {
+            visibility: hidden;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+        .tooltip:hover .tooltip-text {
+            visibility: visible;
+            opacity: 1;
+        }
+    </style>
+</head>
+<body class="bg-[#0b1120] min-h-screen p-4 md:p-8 text-slate-300 relative overflow-x-hidden">
+    
+    <!-- Dynamic Background Elements -->
+    <div class="fixed top-[-10%] right-[-5%] w-[50%] h-[50%] rounded-full bg-blue-600/10 blur-[150px] pointer-events-none"></div>
+    <div class="fixed bottom-[-10%] left-[-5%] w-[40%] h-[40%] rounded-full bg-emerald-600/10 blur-[120px] pointer-events-none"></div>
+    <div class="absolute inset-0 z-0 opacity-[0.03]" style="background-image: radial-gradient(#fff 1px, transparent 1px); background-size: 32px 32px; pointer-events: none;"></div>
+
+    <div class="max-w-7xl mx-auto relative z-10">
+        
+        <!-- Global OAuth Flow Tracker -->
+        <div class="mb-8 mt-4 p-4 glass-panel rounded-2xl flex items-center justify-center overflow-x-auto border-b-2 border-b-blue-500/50 shadow-[0_4_20px_rgba(59,130,246,0.1)]">
+            <div class="flex items-center min-w-max px-2">
+                <div class="flex items-center text-[10px] font-bold uppercase tracking-widest text-blue-400"><span class="w-5 h-5 rounded-full bg-blue-500/20 flex items-center justify-center mr-2 border border-blue-500/50">1</span>Setup</div>
+                <div class="w-8 h-px bg-slate-700 mx-3"></div>
+                <div class="flex items-center text-[10px] font-bold uppercase tracking-widest text-slate-500"><span class="w-5 h-5 rounded-full bg-slate-800 flex items-center justify-center mr-2 border border-slate-700">2</span>Front-Channel</div>
+                <div class="w-8 h-px bg-slate-700 mx-3"></div>
+                <div class="flex items-center text-[10px] font-bold uppercase tracking-widest text-slate-500"><span class="w-5 h-5 rounded-full bg-slate-800 flex items-center justify-center mr-2 border border-slate-700">3</span>Back-Channel</div>
+                <div class="w-8 h-px bg-slate-700 mx-3"></div>
+                <div class="flex items-center text-[10px] font-bold uppercase tracking-widest text-slate-500"><span class="w-5 h-5 rounded-full bg-slate-800 flex items-center justify-center mr-2 border border-slate-700">4</span>Decode JWT</div>
+                <div class="w-8 h-px bg-slate-700 mx-3"></div>
+                <div class="flex items-center text-[10px] font-bold uppercase tracking-widest text-slate-500"><span class="w-5 h-5 rounded-full bg-slate-800 flex items-center justify-center mr-2 border border-slate-700">5</span>Logout</div>
+            </div>
+        </div>
+
+        <!-- Header Section -->
+        <div class="mb-12 text-center md:text-left pt-4">
+            <div class="inline-flex items-center space-x-2 bg-blue-500/10 border border-blue-500/30 rounded-full px-4 py-1.5 mb-6">
+                <span class="relative flex h-3 w-3">
+                    <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-blue-400 opacity-75"></span>
+                    <span class="relative inline-flex rounded-full h-3 w-3 bg-blue-500"></span>
+                </span>
+                <span class="text-blue-400 text-xs font-bold uppercase tracking-widest">Phase 1 Start</span>
+            </div>
+            
+            <h1 class="text-4xl md:text-5xl font-extrabold text-white mb-4 tracking-tight">The <span class="text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-cyan-400">OAuth 2.0</span> Architecture</h1>
+            
+            <p class="text-lg text-slate-400 max-w-4xl leading-relaxed">
+                Modern applications never handle user passwords directly. Instead, they delegate authentication to an <strong class="text-white tooltip border-b border-dashed border-slate-500 cursor-help relative">Identity Provider (IdP)<span class="tooltip-text absolute bottom-full left-1/2 -translate-x-1/2 mb-2 w-64 p-2 bg-slate-800 text-xs text-white rounded shadow-lg z-50 text-center font-normal">Like Active Directory, Okta, or Google. They own the user database.</span></strong>. 
+                This flow requires separating public browser traffic (Front-Channel) from highly secure server traffic (Back-Channel). Below are the endpoints we will use.
+            </p>
+        </div>
+
+        <!-- Architecture Grid -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-12">
+            
+            <!-- Authorize URL Card -->
+            <div class="glass-panel rounded-2xl p-8 relative flex flex-col hover-lift border-t-2 border-t-emerald-500 group">
+                <div class="absolute inset-0 bg-gradient-to-b from-emerald-500/5 to-transparent rounded-2xl opacity-0 group-hover:opacity-100 transition-opacity"></div>
+                
+                <div class="flex items-center justify-between mb-4 relative z-10">
+                    <span class="bg-emerald-900/40 text-emerald-400 text-[10px] font-bold px-3 py-1 rounded-full border border-emerald-500/30 uppercase tracking-wider">Front-Channel</span>
+                    <svg class="w-6 h-6 text-emerald-500/50" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9m-9 9a9 9 0 019-9"></path></svg>
+                </div>
+                
+                <h2 class="text-2xl font-bold text-white mb-1 relative z-10">1. Authorization</h2>
+                <p class="text-xs text-emerald-400 mb-4 font-mono relative z-10">/oauth2/authorize</p>
+                <p class="text-sm text-slate-300 mb-8 leading-relaxed flex-grow relative z-10">
+                    The public "Front Door". We redirect the user's browser here. ADFS renders the login screen, verifies their password, and redirects them back with a temporary <code class="bg-slate-800 text-emerald-300 px-1 rounded">code</code>.
+                </p>
+                
+                <div class="mt-auto bg-[#050b14] p-4 rounded-xl border border-slate-700/50 shadow-inner relative z-10">
+                    <code class="text-[11px] text-emerald-400 break-all leading-relaxed">{{ authorize_url }}</code>
+                </div>
+            </div>
+
+            <!-- Token URL Card -->
+            <div class="glass-panel rounded-2xl p-8 relative flex flex-col hover-lift border-t-2 border-t-blue-500 group">
+                <div class="absolute inset-0 bg-gradient-to-b from-blue-500/5 to-transparent rounded-2xl opacity-0 group-hover:opacity-100 transition-opacity"></div>
+                
+                <div class="flex items-center justify-between mb-4 relative z-10">
+                    <span class="bg-blue-900/40 text-blue-400 text-[10px] font-bold px-3 py-1 rounded-full border border-blue-500/30 uppercase tracking-wider">Back-Channel</span>
+                    <svg class="w-6 h-6 text-blue-500/50" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 12h14M5 12a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v4a2 2 0 01-2 2M5 12a2 2 0 00-2 2v4a2 2 0 002 2h14a2 2 0 002-2v-4a2 2 0 00-2-2m-2-4h.01M17 16h.01"></path></svg>
+                </div>
+                
+                <h2 class="text-2xl font-bold text-white mb-1 relative z-10">2. Token Exchange</h2>
+                <p class="text-xs text-blue-400 mb-4 font-mono relative z-10">/oauth2/token</p>
+                <p class="text-sm text-slate-300 mb-8 leading-relaxed flex-grow relative z-10">
+                    The hidden API. Our Python backend opens a direct, server-to-server connection here. Because hackers cannot see this traffic, it is safe to send our App Secret here to get the Identity Token.
+                </p>
+                
+                <div class="mt-auto bg-[#050b14] p-4 rounded-xl border border-slate-700/50 shadow-inner relative z-10">
+                    <code class="text-[11px] text-blue-400 break-all leading-relaxed">{{ token_url }}</code>
+                </div>
+            </div>
+
+            <!-- JWKS URL Card -->
+            <div class="glass-panel rounded-2xl p-8 relative flex flex-col hover-lift border-t-2 border-t-purple-500 group">
+                <div class="absolute inset-0 bg-gradient-to-b from-purple-500/5 to-transparent rounded-2xl opacity-0 group-hover:opacity-100 transition-opacity"></div>
+                
+                <div class="flex items-center justify-between mb-4 relative z-10">
+                    <span class="bg-purple-900/40 text-purple-400 text-[10px] font-bold px-3 py-1 rounded-full border border-purple-500/30 uppercase tracking-wider">Cryptography</span>
+                    <svg class="w-6 h-6 text-purple-500/50" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z"></path></svg>
+                </div>
+                
+                <h2 class="text-2xl font-bold text-white mb-1 relative z-10">3. Verification keys</h2>
+                <p class="text-xs text-purple-400 mb-4 font-mono relative z-10">/discovery/keys</p>
+                <p class="text-sm text-slate-300 mb-8 leading-relaxed flex-grow relative z-10">
+                    Identity Tokens (JWTs) are digitally signed by ADFS using a private key. This endpoint hosts the public keys, allowing our application to mathematically prove the token wasn't forged.
+                </p>
+                
+                <div class="mt-auto bg-[#050b14] p-4 rounded-xl border border-slate-700/50 shadow-inner relative z-10">
+                    <code class="text-[11px] text-purple-400 break-all leading-relaxed">{{ jwks_url }}</code>
+                </div>
+            </div>
+        </div>
+
+        <!-- Client Identity Section -->
+        <div class="glass-panel p-8 md:p-10 rounded-3xl shadow-2xl flex flex-col lg:flex-row items-center justify-between gap-10 relative overflow-hidden">
+            <!-- decorative background -->
+            <div class="absolute left-0 bottom-0 w-full h-1/2 bg-gradient-to-t from-slate-800/50 to-transparent"></div>
+            
+            <div class="w-full lg:w-2/3 relative z-10">
+                <h3 class="text-2xl text-white font-bold mb-3 flex items-center">
+                    <svg class="w-6 h-6 mr-3 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V8a2 2 0 00-2-2h-5m-4 0V5a2 2 0 114 0v1m-4 0a2 2 0 104 0m-5 8a2 2 0 100-4 2 2 0 000 4zm0 0c1.306 0 2.417.835 2.83 2M9 14a3.001 3.001 0 00-2.83 2M15 11h3m-3 4h2"></path></svg>
+                    Application Identity
+                </h3>
+                <p class="text-sm text-slate-400 mb-8">Before ADFS will talk to us, it needs to know who we are. Every OAuth application is assigned two specific identifiers during registration.</p>
+                
+                <div class="space-y-6">
+                    <!-- Client ID -->
+                    <div class="flex flex-col sm:flex-row sm:items-start gap-4 p-4 bg-white/5 rounded-xl border border-white/5">
+                        <div class="sm:w-1/4">
+                            <span class="text-sm font-bold text-slate-200">Client ID</span>
+                        </div>
+                        <div class="sm:w-3/4">
+                            <code class="bg-[#050b14] text-blue-400 border border-slate-700/50 px-3 py-1.5 rounded font-mono text-sm break-all inline-block mb-2 shadow-inner">{{ client_id }}</code>
+                            <p class="text-[11px] text-slate-400 leading-relaxed">Our public "username". It is perfectly safe to include this in the URL sent to the user's browser in Phase 2.</p>
+                        </div>
+                    </div>
+                    
+                    <!-- Client Secret -->
+                    <div class="flex flex-col sm:flex-row sm:items-start gap-4 p-4 bg-red-900/10 rounded-xl border border-red-900/30 relative overflow-hidden group">
+                        <div class="absolute left-0 top-0 w-1 h-full bg-red-500"></div>
+                        <div class="sm:w-1/4">
+                            <span class="text-sm font-bold text-red-400 flex items-center">
+                                <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path></svg>
+                                Client Secret
+                            </span>
+                        </div>
+                        <div class="sm:w-3/4">
+                            <div class="inline-flex items-center bg-[#050b14] border border-red-900/50 px-4 py-2 rounded mb-2 shadow-inner">
+                                <span class="flex space-x-1">
+                                    <div class="w-2 h-2 rounded-full bg-red-500"></div><div class="w-2 h-2 rounded-full bg-red-500"></div><div class="w-2 h-2 rounded-full bg-red-500"></div><div class="w-2 h-2 rounded-full bg-red-500"></div><div class="w-2 h-2 rounded-full bg-red-500"></div><div class="w-2 h-2 rounded-full bg-red-500"></div>
+                                </span>
+                            </div>
+                            <p class="text-[11px] text-red-300/80 leading-relaxed">Our highly classified "password". It is loaded directly into Python's memory and is deliberately hidden here. We will only use this in Phase 3 over the Back-Channel.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Action Button -->
+            <div class="w-full lg:w-auto flex justify-center relative z-10 mt-6 lg:mt-0">
+                <a href="/phase2/build-url" class="w-full lg:w-auto relative group inline-flex items-center justify-center px-8 py-4 text-base font-semibold text-slate-200 transition-all duration-300 bg-white/5 border border-white/10 rounded-xl hover:bg-white/10 hover:border-white/20 hover:text-white backdrop-blur-md shadow-lg hover:shadow-xl whitespace-nowrap">
+                    <span>Start Phase 2</span>
+                    <svg class="w-6 h-6 ml-3 transform group-hover:translate-x-2 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path></svg>
+                </a>
+            </div>
+        </div>
+
+    </div>
+
+</body>
+</html>

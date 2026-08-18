@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Phase 2: The Front-Channel Handshake</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .font-mono { font-family: 'JetBrains Mono', monospace; }
+        
+        .glass-panel {
+            background: rgba(30, 41, 59, 0.7);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .param-row { transition: all 0.2s ease; }
+        .param-row:hover {
+            transform: translateX(4px);
+            background: rgba(255, 255, 255, 0.03);
+            border-left-color: #38bdf8;
+        }
+
+        /* Tooltip */
+        .tooltip .tooltip-text {
+            visibility: hidden;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+        .tooltip:hover .tooltip-text {
+            visibility: visible;
+            opacity: 1;
+        }
+    </style>
+</head>
+<body class="bg-[#0b1120] min-h-screen p-4 md:p-8 text-slate-300 relative overflow-x-hidden">
+    
+    <!-- Dynamic Background Elements -->
+    <div class="fixed top-[-10%] right-[10%] w-[30%] h-[30%] rounded-full bg-emerald-600/10 blur-[100px] pointer-events-none"></div>
+    <div class="fixed bottom-[20%] left-[-10%] w-[40%] h-[40%] rounded-full bg-cyan-600/10 blur-[120px] pointer-events-none"></div>
+    <div class="absolute inset-0 z-0 opacity-[0.03]" style="background-image: radial-gradient(#fff 1px, transparent 1px); background-size: 32px 32px; pointer-events: none;"></div>
+
+    <div class="max-w-6xl mx-auto relative z-10">
+        
+        <!-- Global OAuth Flow Tracker -->
+        <div class="mb-8 mt-4 p-4 glass-panel rounded-2xl flex items-center justify-center overflow-x-auto border-b-2 border-b-emerald-500/50 shadow-[0_4_20px_rgba(16,185,129,0.1)]">
+            <div class="flex items-center min-w-max px-2">
+                <div class="flex items-center text-[10px] font-bold uppercase tracking-widest text-blue-400 opacity-50"><span class="w-5 h-5 rounded-full bg-blue-500/20 flex items-center justify-center mr-2 border border-blue-500/50">1</span>Setup</div>
+                <div class="w-8 h-px bg-emerald-500/50 mx-3"></div>
+                <div class="flex items-center text-[10px] font-bold uppercase tracking-widest text-emerald-400"><span class="w-5 h-5 rounded-full bg-emerald-500/20 flex items-center justify-center mr-2 border border-emerald-500/50">2</span>Front-Channel</div>
+                <div class="w-8 h-px bg-slate-700 mx-3"></div>
+                <div class="flex items-center text-[10px] font-bold uppercase tracking-widest text-slate-500"><span class="w-5 h-5 rounded-full bg-slate-800 flex items-center justify-center mr-2 border border-slate-700">3</span>Back-Channel</div>
+                <div class="w-8 h-px bg-slate-700 mx-3"></div>
+                <div class="flex items-center text-[10px] font-bold uppercase tracking-widest text-slate-500"><span class="w-5 h-5 rounded-full bg-slate-800 flex items-center justify-center mr-2 border border-slate-700">4</span>Decode JWT</div>
+                <div class="w-8 h-px bg-slate-700 mx-3"></div>
+                <div class="flex items-center text-[10px] font-bold uppercase tracking-widest text-slate-500"><span class="w-5 h-5 rounded-full bg-slate-800 flex items-center justify-center mr-2 border border-slate-700">5</span>Logout</div>
+            </div>
+        </div>
+
+        <!-- Header Section -->
+        <div class="mb-10 text-center md:text-left">
+            <div class="inline-flex items-center space-x-2 bg-emerald-500/10 border border-emerald-500/30 rounded-full px-4 py-1.5 mb-6">
+                <span class="relative flex h-3 w-3">
+                    <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                    <span class="relative inline-flex rounded-full h-3 w-3 bg-emerald-500"></span>
+                </span>
+                <span class="text-emerald-400 text-xs font-bold uppercase tracking-widest">Phase 2</span>
+                <span class="text-slate-500 text-xs px-2">|</span>
+                <span class="text-slate-300 text-xs uppercase tracking-wider">Front-Channel Handshake</span>
+            </div>
+            
+            <h1 class="text-4xl md:text-5xl font-extrabold text-white mb-4 tracking-tight">Constructing the <span class="text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 to-cyan-400">Auth Request</span></h1>
+            
+            <p class="text-lg text-slate-400 max-w-4xl leading-relaxed">
+                To start the login process, we do not open a hidden API connection. Instead, we must redirect the user's actual web browser to the ADFS server. Because this happens in the public "Front-Channel", the URL we build is visible to the user and their browser history. We must never send secrets here. Look at how our Python app constructs this HTTP GET request.
+            </p>
+        </div>
+
+        <!-- The URL Builder Breakdown -->
+        <div class="glass-panel rounded-2xl shadow-2xl flex-col overflow-hidden mb-12 border-t-2 border-t-emerald-500">
+            
+            <!-- Base URL Header -->
+            <div class="px-6 py-5 border-b border-white/5 flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white/[0.02]">
+                <div>
+                    <h2 class="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1">Base Endpoint (The Target)</h2>
+                    <p class="text-xs text-slate-500">This is the Front Door we defined in Phase 1.</p>
+                </div>
+                <div class="bg-[#050b14] px-4 py-2 rounded-lg border border-slate-700/50 shadow-inner">
+                    <code class="text-emerald-400 text-sm font-bold font-mono">{{ base_url }}</code>
+                </div>
+            </div>
+            
+            <!-- Query Parameters X-Ray -->
+            <div class="p-0">
+                <div class="px-6 py-4 bg-slate-900/50 border-b border-white/5">
+                    <h2 class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Query Parameters (The Request Payload)</h2>
+                </div>
+                
+                <div class="grid grid-cols-1 divide-y divide-white/5">
+                    
+                    <!-- Client ID -->
+                    <div class="flex flex-col md:flex-row p-6 param-row border-l-2 border-l-transparent group">
+                        <div class="md:w-1/4 flex flex-col mb-2 md:mb-0">
+                            <span class="text-cyan-400 font-mono text-sm font-bold group-hover:text-cyan-300">?client_id=</span>
+                        </div>
+                        <div class="md:w-3/4">
+                            <code class="text-slate-200 font-mono text-sm break-all bg-[#050b14] px-2 py-1 rounded border border-slate-700/50">{{ params.client_id }}</code>
+                            <p class="text-[11px] text-slate-400 mt-2 leading-relaxed">Tells ADFS exactly which registered application is asking for the login. ADFS uses this to look up our display name and logo for the login screen.</p>
+                        </div>
+                    </div>
+
+                    <!-- Response Type -->
+                    <div class="flex flex-col md:flex-row p-6 param-row border-l-2 border-l-emerald-500 bg-emerald-900/5 group">
+                        <div class="md:w-1/4 flex flex-col mb-2 md:mb-0">
+                            <span class="text-emerald-400 font-mono text-sm font-bold group-hover:text-emerald-300">&response_type=</span>
+                        </div>
+                        <div class="md:w-3/4">
+                            <code class="text-slate-200 font-mono text-sm bg-[#050b14] px-2 py-1 rounded border border-emerald-900/50 shadow-inner">{{ params.response_type }}</code>
+                            <div class="mt-3 bg-emerald-900/20 border border-emerald-800/30 p-3 rounded text-[11px] text-emerald-200/80 leading-relaxed flex items-start">
+                                <svg class="w-4 h-4 mr-2 text-emerald-500 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                                <div>
+                                    <strong class="text-emerald-400 block mb-1">Crucial Security Concept:</strong>
+                                    We are asking for a temporary "code", not the final Identity Token. If ADFS sent the actual token back in the URL, it would be permanently logged in the user's browser history where malware could steal it.
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Redirect URI -->
+                    <div class="flex flex-col md:flex-row p-6 param-row border-l-2 border-l-transparent group">
+                        <div class="md:w-1/4 flex flex-col mb-2 md:mb-0">
+                            <span class="text-yellow-400 font-mono text-sm font-bold group-hover:text-yellow-300">&redirect_uri=</span>
+                        </div>
+                        <div class="md:w-3/4">
+                            <code class="text-slate-200 font-mono text-sm break-all bg-[#050b14] px-2 py-1 rounded border border-slate-700/50">{{ params.redirect_uri }}</code>
+                            <p class="text-[11px] text-slate-400 mt-2 leading-relaxed">Where ADFS is allowed to send the browser after a successful login. ADFS strictly verifies this against an allowlist in its database to prevent attackers from hijacking the callback.</p>
+                        </div>
+                    </div>
+
+                    <!-- Scope -->
+                    <div class="flex flex-col md:flex-row p-6 param-row border-l-2 border-l-transparent group">
+                        <div class="md:w-1/4 flex flex-col mb-2 md:mb-0">
+                            <span class="text-blue-400 font-mono text-sm font-bold group-hover:text-blue-300">&scope=</span>
+                        </div>
+                        <div class="md:w-3/4">
+                            <code class="text-slate-200 font-mono text-sm bg-[#050b14] px-2 py-1 rounded border border-slate-700/50">{{ params.scope }}</code>
+                            <p class="text-[11px] text-slate-400 mt-2 leading-relaxed">The permissions we are requesting. <code class="text-slate-300">openid</code> tells ADFS we want to authenticate the user using OpenID Connect, and <code class="text-slate-300">allatclaims</code> asks for their specific Active Directory profile data.</p>
+                        </div>
+                    </div>
+
+                    <!-- State -->
+                    <div class="flex flex-col md:flex-row p-6 param-row border-l-2 border-l-purple-500 bg-purple-900/5 group">
+                        <div class="md:w-1/4 flex flex-col mb-2 md:mb-0">
+                            <span class="text-purple-400 font-mono text-sm font-bold group-hover:text-purple-300">&state=</span>
+                        </div>
+                        <div class="md:w-3/4">
+                            <code class="text-slate-200 font-mono text-sm break-all bg-[#050b14] px-2 py-1 rounded border border-purple-900/50 shadow-inner">{{ params.state }}</code>
+                            <div class="mt-3 bg-purple-900/20 border border-purple-800/30 p-3 rounded text-[11px] text-purple-200/80 leading-relaxed flex items-start">
+                                <svg class="w-4 h-4 mr-2 text-purple-400 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path></svg>
+                                <div>
+                                    <strong class="text-purple-400 block mb-1">CSRF Protection (Anti-Forgery):</strong>
+                                    A random security token generated by Python just now. It is saved in the server's session memory. When ADFS sends the user back, it must return this exact string. If it doesn't match, we assume an attacker forged the request and we abort the login.
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+        <!-- The Final URL & Execution -->
+        <div class="glass-panel p-8 md:p-10 rounded-3xl shadow-2xl flex flex-col gap-6 relative overflow-hidden">
+            <div class="absolute left-0 bottom-0 w-full h-1/2 bg-gradient-to-t from-slate-900/80 to-transparent z-0"></div>
+            
+            <div class="relative z-10">
+                <h3 class="text-white font-bold mb-3 flex items-center text-xl">
+                    <svg class="w-5 h-5 mr-2 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"></path></svg>
+                    The Final Constructed URL
+                </h3>
+                <p class="text-sm text-slate-400 mb-4">FastAPI concatenates all the parameters above into a single web address. This is exactly where we will HTTP 302 Redirect the user's browser.</p>
+                <div class="bg-[#050b14] p-5 rounded-xl border border-slate-700/50 shadow-inner break-all">
+                    <code class="text-xs text-slate-300 leading-relaxed">{{ full_auth_url }}</code>
+                </div>
+            </div>
+            
+            <div class="flex flex-col md:flex-row items-center justify-between border-t border-white/10 pt-8 mt-2 relative z-10">
+                <p class="text-sm text-slate-400 md:w-2/3 mb-6 md:mb-0">
+                    When you click Execute, your browser will leave our Python app and navigate to the ADFS Server. Our application will pause and wait patiently for ADFS to send you back.
+                </p>
+                <a href="{{ full_auth_url }}" class="w-full md:w-auto relative group inline-flex items-center justify-center px-8 py-4 text-base font-semibold text-slate-200 transition-all duration-300 bg-white/5 border border-white/10 rounded-xl hover:bg-white/10 hover:border-white/20 hover:text-white backdrop-blur-md shadow-lg hover:shadow-xl whitespace-nowrap">
+                    <span>Execute Redirect</span>
+                    <svg class="w-6 h-6 ml-3 transform group-hover:translate-x-2 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path></svg>
+                </a>
+            </div>
+        </div>
+
+    </div>
+</body>
+</html>

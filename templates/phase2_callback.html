@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Callback Intercepted</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .font-mono { font-family: 'JetBrains Mono', monospace; }
+        
+        .glass-panel {
+            background: rgba(30, 41, 59, 0.7);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .hover-lift { transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
+        .hover-lift:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 20px 40px -15px rgba(0,0,0,0.5);
+        }
+    </style>
+</head>
+<body class="bg-[#0b1120] min-h-screen p-4 md:p-8 text-slate-300 relative overflow-x-hidden">
+    
+    <!-- Dynamic Background Elements -->
+    <div class="fixed top-[10%] right-[20%] w-[30%] h-[30%] rounded-full bg-orange-600/10 blur-[100px] pointer-events-none"></div>
+    <div class="fixed bottom-[10%] left-[10%] w-[40%] h-[40%] rounded-full bg-blue-600/10 blur-[120px] pointer-events-none"></div>
+    <div class="absolute inset-0 z-0 opacity-[0.03]" style="background-image: radial-gradient(#fff 1px, transparent 1px); background-size: 32px 32px; pointer-events: none;"></div>
+
+    <div class="max-w-6xl mx-auto relative z-10">
+        
+        <!-- Global OAuth Flow Tracker -->
+        <div class="mb-8 mt-4 p-4 glass-panel rounded-2xl flex items-center justify-center overflow-x-auto border-b-2 border-b-orange-500/50 shadow-[0_4_20px_rgba(249,115,22,0.1)]">
+            <div class="flex items-center min-w-max px-2">
+                <div class="flex items-center text-[10px] font-bold uppercase tracking-widest text-blue-400 opacity-50"><span class="w-5 h-5 rounded-full bg-blue-500/20 flex items-center justify-center mr-2 border border-blue-500/50">1</span>Setup</div>
+                <div class="w-8 h-px bg-emerald-500/50 mx-3"></div>
+                <div class="flex items-center text-[10px] font-bold uppercase tracking-widest text-orange-400"><span class="w-5 h-5 rounded-full bg-orange-500/20 flex items-center justify-center mr-2 border border-orange-500/50">2</span>Front-Channel (Callback)</div>
+                <div class="w-8 h-px bg-slate-700 mx-3"></div>
+                <div class="flex items-center text-[10px] font-bold uppercase tracking-widest text-slate-500"><span class="w-5 h-5 rounded-full bg-slate-800 flex items-center justify-center mr-2 border border-slate-700">3</span>Back-Channel</div>
+                <div class="w-8 h-px bg-slate-700 mx-3"></div>
+                <div class="flex items-center text-[10px] font-bold uppercase tracking-widest text-slate-500"><span class="w-5 h-5 rounded-full bg-slate-800 flex items-center justify-center mr-2 border border-slate-700">4</span>Decode JWT</div>
+                <div class="w-8 h-px bg-slate-700 mx-3"></div>
+                <div class="flex items-center text-[10px] font-bold uppercase tracking-widest text-slate-500"><span class="w-5 h-5 rounded-full bg-slate-800 flex items-center justify-center mr-2 border border-slate-700">5</span>Logout</div>
+            </div>
+        </div>
+
+        <!-- Header Section -->
+        <div class="mb-10 text-center md:text-left">
+            <div class="inline-flex items-center space-x-2 bg-orange-500/10 border border-orange-500/30 rounded-full px-4 py-1.5 mb-6">
+                <span class="relative flex h-3 w-3">
+                    <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-orange-400 opacity-75"></span>
+                    <span class="relative inline-flex rounded-full h-3 w-3 bg-orange-500"></span>
+                </span>
+                <span class="text-orange-400 text-xs font-bold uppercase tracking-widest">Phase 2 Completed</span>
+                <span class="text-slate-500 text-xs px-2">|</span>
+                <span class="text-slate-300 text-xs uppercase tracking-wider">Browser Callback</span>
+            </div>
+            
+            <h1 class="text-4xl md:text-5xl font-extrabold text-white mb-4 tracking-tight">Callback <span class="text-transparent bg-clip-text bg-gradient-to-r from-orange-400 to-red-400">Intercepted!</span></h1>
+            
+            <p class="text-lg text-slate-400 max-w-4xl leading-relaxed">
+                ADFS successfully verified your credentials. Instead of showing you a dashboard, ADFS executed an HTTP 302 Redirect to send your browser <em>back</em> to our Python application. We have paused the code so you can inspect exactly what ADFS attached to the URL before we process it.
+            </p>
+        </div>
+
+        <!-- Incoming URL View -->
+        <div class="glass-panel rounded-2xl shadow-2xl flex-col overflow-hidden mb-12 border-t-2 border-t-orange-500">
+            <div class="px-6 py-5 border-b border-white/5 bg-white/[0.02]">
+                <h2 class="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">The Incoming Request (What ADFS sent back)</h2>
+                <div class="bg-[#050b14] px-4 py-3 rounded-lg border border-slate-700/50 shadow-inner">
+                    <code class="text-orange-400 text-sm font-bold break-all leading-relaxed font-mono">{{ incoming_url }}</code>
+                </div>
+            </div>
+            
+            <div class="p-8 grid grid-cols-1 md:grid-cols-2 gap-8">
+                
+                <!-- The Authorization Code -->
+                <div class="bg-slate-900/40 p-8 rounded-2xl border border-slate-700/50 hover-lift flex flex-col relative overflow-hidden group">
+                    <div class="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-blue-500 to-cyan-500"></div>
+                    <div class="absolute inset-0 bg-blue-500/5 opacity-0 group-hover:opacity-100 transition-opacity"></div>
+                    
+                    <div class="relative z-10">
+                        <h3 class="text-2xl text-white font-bold mb-3">1. Authorization Code</h3>
+                        <div class="bg-[#050b14] border border-blue-900/50 px-4 py-3 rounded-xl mb-6 shadow-inner">
+                            <span class="text-slate-500 font-mono text-xs block mb-1">Extracted query parameter:</span>
+                            <code class="text-blue-400 font-mono text-sm break-all font-bold">code={{ auth_code }}</code>
+                        </div>
+                        <p class="text-sm text-slate-400 leading-relaxed">
+                            This is <strong>NOT</strong> your identity token. It is a temporary, single-use ticket that usually expires in 60 seconds.
+                        </p>
+                        <div class="mt-4 p-4 bg-blue-900/10 border border-blue-900/30 rounded-lg text-[13px] text-blue-200/80">
+                            <strong class="text-blue-400 block mb-1 flex items-center">
+                                <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                                Why?
+                            </strong> 
+                            Because it was sent through the user's browser, it is considered "public". If a hacker intercepts this code, it is completely useless to them because they do not have our <code>client_secret</code> to exchange it.
+                        </div>
+                    </div>
+                </div>
+
+                <!-- The CSRF State Check -->
+                <div class="bg-slate-900/40 p-8 rounded-2xl border border-slate-700/50 hover-lift flex flex-col relative overflow-hidden group">
+                    <div class="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-purple-500 to-pink-500"></div>
+                    <div class="absolute inset-0 bg-purple-500/5 opacity-0 group-hover:opacity-100 transition-opacity"></div>
+                    
+                    <div class="relative z-10 flex flex-col h-full">
+                        <h3 class="text-2xl text-white font-bold mb-4">2. CSRF State Verification</h3>
+                        
+                        <div class="space-y-4 mb-6 flex-grow">
+                            <div class="bg-[#050b14] border border-slate-700/50 px-4 py-3 rounded-xl shadow-inner">
+                                <p class="text-[10px] text-slate-500 uppercase font-bold tracking-wider mb-1">State saved in Server Memory:</p>
+                                <code class="text-slate-300 font-mono text-sm block">{{ original_state }}</code>
+                            </div>
+                            <div class="flex justify-center">
+                                <svg class="w-5 h-5 text-slate-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16V4m0 0L3 8m4-4l4 4m6 0v12m0 0l4-4m-4 4l-4-4"></path></svg>
+                            </div>
+                            <div class="bg-[#050b14] border border-slate-700/50 px-4 py-3 rounded-xl shadow-inner">
+                                <p class="text-[10px] text-slate-500 uppercase font-bold tracking-wider mb-1">State returned in the URL:</p>
+                                <code class="text-slate-300 font-mono text-sm block">{{ returned_state }}</code>
+                            </div>
+                        </div>
+
+                        <div>
+                            {% if state_valid %}
+                            <div class="bg-emerald-900/20 border border-emerald-500/30 text-emerald-400 px-5 py-4 rounded-xl text-sm font-bold flex items-center shadow-[0_0_15px_rgba(16,185,129,0.1)]">
+                                <svg class="w-6 h-6 mr-3 text-emerald-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                                <div>
+                                    <span class="block text-emerald-300">Match Confirmed</span>
+                                    <span class="text-xs text-emerald-500/80 font-normal">Request is secure and was not forged.</span>
+                                </div>
+                            </div>
+                            {% else %}
+                            <div class="bg-red-900/30 border border-red-500/50 text-red-400 px-5 py-4 rounded-xl text-sm font-bold flex items-center shadow-[0_0_15px_rgba(239,68,68,0.2)] animate-pulse">
+                                <svg class="w-6 h-6 mr-3 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg>
+                                <div>
+                                    <span class="block text-red-300">Match FAILED</span>
+                                    <span class="text-xs text-red-400/80 font-normal">CSRF Attack Detected! Abort.</span>
+                                </div>
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- Action Bar -->
+        <div class="glass-panel p-8 md:p-10 rounded-3xl shadow-2xl flex flex-col md:flex-row items-center justify-between gap-8 relative overflow-hidden">
+            <div class="absolute right-0 bottom-0 w-1/2 h-full bg-gradient-to-l from-blue-900/20 to-transparent z-0"></div>
+            
+            <div class="w-full md:w-2/3 relative z-10">
+                <h3 class="text-2xl text-white font-bold mb-2 flex items-center">
+                    <svg class="w-6 h-6 mr-2 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path></svg>
+                    The Front-Channel is Closed
+                </h3>
+                <p class="text-sm text-slate-400 leading-relaxed">
+                    The user's browser has done its job. To get the actual Identity Token, our Python server must now open a hidden, secure connection directly to ADFS and hand over the Authorization Code along with our secret.
+                </p>
+            </div>
+            
+            <div class="w-full md:w-auto relative z-10 mt-4 md:mt-0">
+                <!-- If the state failed, we technically shouldn't proceed, but for lab purposes the button remains active -->
+                <a href="/phase3/prepare-token-request" class="w-full md:w-auto relative group inline-flex items-center justify-center px-8 py-4 text-base font-semibold text-slate-200 transition-all duration-300 bg-white/5 border border-white/10 rounded-xl hover:bg-white/10 hover:border-white/20 hover:text-white backdrop-blur-md shadow-lg hover:shadow-xl whitespace-nowrap">
+                    <span>Start Phase 3: Token Exchange</span>
+                    <svg class="w-6 h-6 ml-3 transform group-hover:translate-x-2 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path></svg>
+                </a>
+            </div>
+        </div>
+
+    </div>
+</body>
+</html>
